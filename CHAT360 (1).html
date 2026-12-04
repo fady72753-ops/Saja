@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CHAT360</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--tx:#14182b;--mu:#6b7287;--pr:#4f46e5;--prt:#fff;--bd:#e3e7f1;--me:#e8e7ff;--ot:#f0f2f8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1220;--card:#181c30;--tx:#eef0fa;--mu:#98a0bb;--bd:#2a3050;--me:#2c2a6b;--ot:#222744}}
+:root[data-theme="dark"]{--bg:#0f1220;--card:#181c30;--tx:#eef0fa;--mu:#98a0bb;--bd:#2a3050;--me:#2c2a6b;--ot:#222744}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--bd)}
+.logo{font-weight:800;font-size:20px;color:var(--pr);cursor:pointer}
+button,input,select{font:inherit;color:inherit}
+.btn{background:var(--pr);color:var(--prt);border:0;border-radius:12px;padding:12px 18px;cursor:pointer;font-weight:600}
+.btn.sec{background:var(--ot);color:var(--tx)}.btn.sm{padding:6px 12px;font-size:14px}
+input[type=text],input[type=password]{width:100%;padding:12px;border-radius:12px;border:1px solid var(--bd);background:var(--card);margin:6px 0 14px}
+main{flex:1;min-height:0;display:flex;flex-direction:column}
+.page{max-width:460px;margin:auto;padding:24px 16px;width:100%}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:20px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+h2{margin:0 0 12px}.mu{color:var(--mu);font-size:14px}
+.code{font-family:monospace;letter-spacing:3px;background:var(--ot);padding:4px 10px;border-radius:8px;direction:ltr;display:inline-block}
+#chat{flex:1;min-height:0;display:flex}
+#side{width:200px;border-inline-end:1px solid var(--bd);padding:12px;background:var(--card);overflow:auto}
+@media(max-width:640px){#side{display:none}#side.show{display:block;position:absolute;inset:57px 0 0 auto;z-index:5;width:220px}}
+#col{flex:1;min-width:0;display:flex;flex-direction:column}
+#msgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.m{max-width:80%;padding:8px 12px;border-radius:14px;background:var(--ot);align-self:flex-start;word-break:break-word}
+.m.me{background:var(--me);align-self:flex-end}
+.m .n{font-size:12px;color:var(--pr);font-weight:700}.m .t{font-size:11px;color:var(--mu);margin-inline-start:8px}
+.m .q{font-size:12px;border-inline-start:3px solid var(--pr);padding-inline:6px;margin:4px 0;color:var(--mu)}
+.m .a{font-size:12px;color:var(--mu);cursor:pointer;margin-inline-end:8px;background:none;border:0;padding:2px 0}
+.sys{align-self:center;font-size:12px;color:var(--mu);background:var(--ot);padding:2px 10px;border-radius:99px}
+#bar{border-top:1px solid var(--bd);background:var(--card);padding:10px}
+#rep{font-size:13px;color:var(--mu);display:none;margin-bottom:6px}
+#emo{display:none;flex-wrap:wrap;gap:4px;margin-bottom:6px}#emo span{cursor:pointer;font-size:22px}
+.on{display:flex;align-items:center;gap:6px;margin:6px 0}.on i{width:8px;height:8px;border-radius:50%;background:#22c55e}
+</style>
+</head>
+<body>
+<header>
+  <span class="logo" onclick="go('home')">CHAT360</span>
+  <span>
+    <button class="btn sec sm" id="usersBtn" style="display:none" onclick="document.getElementById('side').classList.toggle('show')">👥</button>
+    <button class="btn sec sm" onclick="toggleTheme()">🌓</button>
+  </span>
+</header>
+<main>
+  <section id="home" class="page">
+    <div class="card">
+      <h2>أهلاً بك 👋</h2>
+      <p class="mu">One Code. One Room. Everyone Connected.</p>
+      <label>اسمك المستعار</label>
+      <input type="text" id="nick" maxlength="20" placeholder="مثال: أحمد">
+      <div class="row"><button class="btn" onclick="go('create')">إنشاء غرفة</button><button class="btn sec" onclick="go('join')">انضمام بكود</button></div>
+      <p class="mu" style="margin-bottom:0">نموذج أولي: الغرف تتزامن بين تبويبات نفس المتصفح. افتح الصفحة في تبويبين للتجربة.</p>
+    </div>
+  </section>
+  <section id="create" class="page" hidden>
+    <div class="card">
+      <h2>إنشاء غرفة</h2>
+      <label>اسم الغرفة</label><input type="text" id="rname" maxlength="30" placeholder="غرفة الأصدقاء">
+      <label><input type="checkbox" id="rpriv" onchange="document.getElementById('rpass').hidden=!this.checked"> غرفة خاصة (بكلمة مرور)</label>
+      <input type="password" id="rpass" placeholder="كلمة المرور" hidden style="margin-top:10px">
+      <div class="row"><button class="btn" onclick="createRoom()">إنشاء</button><button class="btn sec" onclick="go('home')">رجوع</button></div>
+    </div>
+  </section>
+  <section id="join" class="page" hidden>
+    <div class="card">
+      <h2>الانضمام إلى غرفة</h2>
+      <label>كود الغرفة</label><input type="text" id="jcode" maxlength="8" placeholder="K7M2QX9P" style="direction:ltr;text-transform:uppercase">
+      <div id="jpw" hidden><label>كلمة المرور</label><input type="password" id="jpass"></div>
+      <p class="mu" id="jerr" style="color:#dc2626"></p>
+      <div class="row"><button class="btn" onclick="joinRoom()">دخول</button><button class="btn sec" onclick="go('home')">رجوع</button></div>
+    </div>
+  </section>
+  <section id="chat" hidden>
+    <aside id="side"></aside>
+    <div id="col">
+      <div style="padding:10px 14px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center;background:var(--card)">
+        <div><b id="title"></b><br><span class="mu">الكود: <span class="code" id="ccode"></span></span></div>
+        <span><button class="btn sec sm" onclick="copyCode()">نسخ</button> <button class="btn sec sm" onclick="leave()">مغادرة</button></span>
+      </div>
+      <div id="msgs"></div>
+      <div id="bar">
+        <div id="rep"></div>
+        <div id="emo"></div>
+        <div class="row" style="align-items:center">
+          <button class="btn sec sm" style="flex:0" onclick="toggleEmo()">😊</button>
+          <input type="text" id="mtext" placeholder="اكتب رسالة..." style="margin:0" maxlength="500" onkeydown="if(event.key==='Enter')send()">
+          <button class="btn" style="flex:0" onclick="send()">إرسال</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script>
+var K='chat360_v1', db={rooms:{}}, cur=null, me={id:Math.random().toString(36).slice(2),nick:''}, replyTo=null, hb=null;
+function load(){try{return JSON.parse(localStorage.getItem(K))||{rooms:{}}}catch(e){return db}}
+function save(){try{localStorage.setItem(K,JSON.stringify(db))}catch(e){}}
+function mutate(fn){db=load();fn(db);save();render()}
+window.addEventListener('storage',function(e){if(e.key===K){db=load();render()}});
+db=load();
+var $=function(i){return document.getElementById(i)};
+function go(v){['home','create','join','chat'].forEach(function(s){$(s).hidden=s!==v});$('usersBtn').style.display=v==='chat'?'':'none';if(v==='chat')$('chat').style.display='flex'}
+function toggleTheme(){var r=document.documentElement,d=r.dataset.theme==='dark'||(!r.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches);r.dataset.theme=d?'light':'dark'}
+function needNick(){var n=$('nick').value.trim();if(!n){$('nick').focus();$('nick').style.borderColor='#dc2626';return false}me.nick=n;return true}
+function genCode(){var a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',c='',b=new Uint32Array(8);crypto.getRandomValues(b);for(var i=0;i<8;i++)c+=a[b[i]%a.length];return c}
+function sys(r,t){r.msgs.push({id:Math.random().toString(36).slice(2),sys:1,text:t,ts:Date.now()})}
+function createRoom(){
+  if(!needNick())return;
+  var name=$('rname').value.trim()||'غرفة جديدة',priv=$('rpriv').checked,pass=$('rpass').value;
+  if(priv&&!pass){$('rpass').focus();return}
+  var code=genCode();
+  mutate(function(d){while(d.rooms[code])code=genCode();d.rooms[code]={name:name,priv:priv,pass:pass,owner:me.id,msgs:[],seen:{}}});
+  enter(code);
+}
+$('jcode').addEventListener('input',function(){var r=db.rooms[this.value.trim().toUpperCase()];$('jpw').hidden=!(r&&r.priv)});
+function joinRoom(){
+  if(!needNick()){go('home');return}
+  db=load();var code=$('jcode').value.trim().toUpperCase(),r=db.rooms[code];
+  if(!r){$('jerr').textContent='لا توجد غرفة بهذا الكود';return}
+  if(r.priv&&r.pass!==$('jpass').value){$('jerr').textContent='كلمة المرور غير صحيحة';return}
+  $('jerr').textContent='';enter(code);
+}
+function enter(code){
+  cur=code;go('chat');
+  mutate(function(d){var r=d.rooms[code];r.seen[me.id]={nick:me.nick,t:Date.now()};sys(r,me.nick+' انضم إلى الغرفة')});
+  clearInterval(hb);hb=setInterval(function(){db=load();var r=db.rooms[cur];if(r){r.seen[me.id]={nick:me.nick,t:Date.now()};save();render()}},5000);
+  setTimeout(function(){$('mtext').focus()},50);
+}
+function leave(){
+  clearInterval(hb);
+  mutate(function(d){var r=d.rooms[cur];if(!r)return;delete r.seen[me.id];sys(r,me.nick+' غادر الغرفة');if(r.owner===me.id&&!Object.keys(r.seen).length&&confirmDelete())delete d.rooms[cur]});
+  cur=null;replyTo=null;go('home');
+}
+function confirmDelete(){return false}
+function copyCode(){try{navigator.clipboard.writeText(cur)}catch(e){}}
+function send(){
+  var t=$('mtext').value.trim();if(!t||!cur)return;
+  mutate(function(d){var r=d.rooms[cur];r.msgs.push({id:Math.random().toString(36).slice(2),uid:me.id,nick:me.nick,text:t,ts:Date.now(),re:replyTo});if(r.msgs.length>300)r.msgs.splice(0,r.msgs.length-300)});
+  $('mtext').value='';setReply(null);
+}
+function setReply(m){replyTo=m?{nick:m.nick,text:m.text.slice(0,60)}:null;var e=$('rep');e.style.display=m?'block':'none';e.textContent=m?'رد على '+m.nick+': '+m.text.slice(0,60)+'  ✕':'';e.onclick=function(){setReply(null)};if(m)$('mtext').focus()}
+function del(id){mutate(function(d){var r=d.rooms[cur];r.msgs=r.msgs.filter(function(m){return m.id!==id})})}
+var EM=['😀','😂','😍','👍','🙏','🔥','🎉','😢','😮','❤️','👏','🤝'];
+function toggleEmo(){var e=$('emo');if(!e.children.length)EM.forEach(function(x){var s=document.createElement('span');s.textContent=x;s.onclick=function(){$('mtext').value+=x;$('mtext').focus()};e.appendChild(s)});e.style.display=e.style.display==='flex'?'none':'flex'}
+function fmt(t){return new Date(t).toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'})}
+function render(){
+  if(!cur)return;var r=db.rooms[cur];
+  if(!r){clearInterval(hb);cur=null;go('home');return}
+  $('title').textContent=r.name+(r.priv?' 🔒':'');$('ccode').textContent=cur;
+  var s=$('side');s.textContent='';var h=document.createElement('b');h.textContent='المتواجدون';s.appendChild(h);
+  Object.keys(r.seen).forEach(function(k){if(Date.now()-r.seen[k].t<15000){var d=document.createElement('div');d.className='on';var i=document.createElement('i');var sp=document.createElement('span');sp.textContent=r.seen[k].nick+(k===r.owner?' ⭐':'');d.appendChild(i);d.appendChild(sp);s.appendChild(d)}});
+  var box=$('msgs'),atEnd=box.scrollHeight-box.scrollTop-box.clientHeight<80;box.textContent='';
+  r.msgs.forEach(function(m){
+    var d=document.createElement('div');
+    if(m.sys){d.className='sys';d.textContent=m.text;box.appendChild(d);return}
+    d.className='m'+(m.uid===me.id?' me':'');
+    var n=document.createElement('div');var b=document.createElement('span');b.className='n';b.textContent=m.nick;var t=document.createElement('span');t.className='t';t.textContent=fmt(m.ts);n.appendChild(b);n.appendChild(t);d.appendChild(n);
+    if(m.re){var q=document.createElement('div');q.className='q';q.textContent=m.re.nick+': '+m.re.text;d.appendChild(q)}
+    var x=document.createElement('div');x.textContent=m.text;d.appendChild(x);
+    var a=document.createElement('button');a.className='a';a.textContent='رد';a.onclick=function(){setReply(m)};d.appendChild(a);
+    if(m.uid===me.id||r.owner===me.id){var dl=document.createElement('button');dl.className='a';dl.textContent='حذف';dl.onclick=function(){del(m.id)};d.appendChild(dl)}
+    box.appendChild(d);
+  });
+  if(atEnd)box.scrollTop=box.scrollHeight;
+}
+window.addEventListener('beforeunload',function(){if(cur){db=load();var r=db.rooms[cur];if(r){delete r.seen[me.id];save()}}});
+</script>
+</body>
+</html>
